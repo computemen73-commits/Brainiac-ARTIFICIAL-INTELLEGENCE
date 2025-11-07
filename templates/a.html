@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brainiac  AI</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    /* ✅ Base AI Message Styling */
+    .ai-message h2 {
+      color: #00e0ff;
+      font-size: 1.3rem;
+      margin-bottom: 8px
+    }
+    .ai-message ul { padding-left: 20px; margin-top: 6px; }
+    .ai-message li { margin: 4px 0; }
+    .ai-message strong { color: #fff; }
+
+    /* ✅ Fade Animations */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(10px);
+      animation: fadeIn 0.6s forwards ease-out;
+    }
+    @keyframes fadeIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 🪄 Line Fade Typing Animation */
+    .fade-line {
+      opacity: 0;
+      transform: translateY(5px);
+      animation: fadeInLine 0.4s ease forwards;
+    }
+    @keyframes fadeInLine {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 🌟 About Section Styling */
+    #about-view {
+      display: none;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      color: #fff;
+      background: radial-gradient(circle at top, #1a1a2e, #0f0f1f);
+      min-height: 100vh;
+      text-align: center;
+      animation: fadeIn 0.6s ease;
+      padding: 30px;
+    }
+
+    .section-title {
+      font-size: 2.4em;
+      color: #00fff7;
+      margin-bottom: 20px;
+      text-shadow: 0 0 15px #00fff7;
+      letter-spacing: 1px;
+    }
+
+    .team-gallery {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 25px;
+    }
+
+    .team-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(0, 255, 247, 0.3);
+      border-radius: 15px;
+      padding: 15px;
+      width: 220px;
+      transition: 0.3s ease;
+      box-shadow: 0 0 15px rgba(0, 255, 247, 0.2);
+    }
+
+    .team-card:hover {
+      transform: translateY(-8px) rotateX(3deg) rotateY(3deg);
+      box-shadow: 0 0 30px rgba(0, 255, 247, 0.6);
+    }
+
+    .team-photo {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 255, 247, 0.4);
+    }
+
+    .team-card h3 {
+      color: #00fff7;
+      margin-top: 10px;
+      font-size: 1.2em;
+    }
+
+    .team-card p {
+      color: #aaa;
+      font-size: 0.9em;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="logo-area">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <i class="fas fa-brain logo-icon"></i>
+        <div class="logo">Brainiac AI</div>
+      </div>
+      <button class="close-sidebar" title="Close Sidebar">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <div class="menu-items">
+      <div class="menu-item active" data-view="chat">
+        <i class="fas fa-comment"></i> <span>New Chat</span>
+      </div>
+      <div class="menu-item" data-view="search">
+        <i class="fas fa-search"></i> <span>Search Engine</span>
+      </div>
+      <div class="menu-item" data-view="history">
+        <i class="fas fa-history"></i> <span>History</span>
+      </div>
+      <div class="menu-item" data-view="about">
+        <i class="fas fa-users"></i> <span>About Owner & Team</span>
+      </div>
+      
+    </div>
+    <div class="menu-item" data-view="math">
+  <i class="fas fa-calculator"></i> <span>Maths Practise</span>
+</div>
+<div class="menu-item" data-view="web-search">
+  <i class="fas fa-globe"></i> <span>Web Search</span>
+</div>
+
+
+
+
+
+
+
+    <div class="sidebar-footer">
+      ✨ Created by Abdullah and his team
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="header">
+      <button class="menu-toggle"><i class="fas fa-bars"></i></button>
+      <div class="ai-name">Brainiac AI</div>
+      <div></div>
+    </div>
+
+    <!-- Chat Interface -->
+    <div class="chat-container" id="chat-view">
+      <div class="chat-messages" id="chat-messages"></div>
+      <div class="input-area">
+        <div class="input-container">
+          <input type="text" class="message-input" placeholder="Message to Brainiac AI..." id="message-input">
+          <button id="mic-button" title="Speak"><i class="fas fa-microphone"></i></button>
+          <button class="send-button" id="send-button"><i class="fas fa-paper-plane"></i></button>
+        </div>
+      </div>
+    </div>
+
+ <!-- 🌐 WEB SEARCH TAB -->
+<div id="web-search-view" class="view" style="display:none;">
+  <h2 class="section-title">🌐 Web Search</h2>
+  
+  <div class="web-search-bar">
+    <input
+      type="text"
+      id="web-query"
+      class="web-search-input"
+      placeholder="Search anything..."
+    />
+    <button id="web-search-btn" class="web-search-btn">
+      <i class="fas fa-search"></i>
+    </button>
+  </div>
+
+  <div id="web-results" class="web-results">
+    <p class="placeholder">Start typing and click search to see results...</p>
+  </div>
+</div>
+
+
+    <!-- Search Interface -->
+    <div class="search-container" id="search-view">
+      <div class="search-logo"><i class="fas fa-search"></i></div>
+      <div class="search-engines">
+        <button class="engine-btn active" data-engine="google">Google</button>
+        <button class="engine-btn" data-engine="bing">Bing</button>
+      </div>
+      <div class="search-box">
+        <div class="search-input-container">
+          <input type="text" class="search-input" placeholder="Search the web..." id="search-input">
+          <button class="search-button" id="search-button"><i class="fas fa-search"></i> Search</button>
+        </div>
+      </div>
+      <div class="search-results" id="search-results"></div>
+    </div>
+
+    <!-- History Interface -->
+    <div class="history-container" id="history-view">
+      <div class="history-header">
+        <div class="history-title">Chat History</div>
+        <button class="clear-history-btn" id="clear-history-btn">
+          <i class="fas fa-trash"></i> Clear History
+        </button>
+      </div>
+      <div class="history-list" id="history-list"></div>
+    </div>
+
+    <!-- ---------------- Maths Practise View ---------------- -->
+<div id="math-view" class="view" style="display:none; padding:20px;">
+  <h2 class="section-title">Maths Practise</h2>
+
+  <div class="math-tabs">
+    <button class="math-mode-btn active" data-mode="quick">Quick Solve</button>
+    <button class="math-mode-btn" data-mode="duel">AI Duel</button>
+    <button class="math-mode-btn" data-mode="sniper">Math Sniper</button>
+  </div>
+
+  <div id="math-area" class="math-area">
+    <!-- Quick Solve -->
+    <div id="mode-quick" class="mode-panel">
+      <div class="status-row">
+        <div>Score: <span id="quick-score">0</span></div>
+        <div>Question: <span id="quick-qnum">0</span>/<span id="quick-total">20</span></div>
+        <div>Time left: <span id="quick-timer">10</span>s</div>
+      </div>
+      <div id="quick-question" class="question-box"></div>
+      <div class="answer-row">
+        <input id="quick-answer" type="number" placeholder="Type answer" />
+        <button id="quick-submit" class="real-btn">Submit</button>
+        <button id="quick-skip" class="real-btn">Skip</button>
+      </div>
+      <div id="quick-feedback" class="feedback"></div>
+      <div class="controls-row">
+        <button id="quick-start" class="real-btn">Start Quick Solve</button>
+        <button id="quick-reset" class="real-btn">Reset</button>
+      </div>
+    </div>
+
+    <!-- AI Duel -->
+    <div id="mode-duel" class="mode-panel" style="display:none;">
+      <div class="status-row">
+        <div>You: <span id="duel-score">0</span></div>
+        <div>AI: <span id="duel-ai-score">0</span></div>
+      </div>
+      <div id="duel-question" class="question-box"></div>
+      <div class="duel-bars">
+        <div class="bar-label">You</div>
+        <div class="bar"><div id="you-bar" class="bar-fill" style="width:0%"></div></div>
+        <div class="bar-label">AI</div>
+        <div class="bar"><div id="ai-bar" class="bar-fill" style="width:0%"></div></div>
+      </div>
+      <div class="answer-row">
+        <input id="duel-answer" type="number" placeholder="Your answer" />
+        <button id="duel-submit" class="real-btn">Submit</button>
+      </div>
+      <div id="duel-feedback" class="feedback"></div>
+      <div class="controls-row">
+        <button id="duel-start" class="real-btn">Start Duel (First to 10)</button>
+        <button id="duel-reset" class="real-btn">Reset</button>
+      </div>
+    </div>
+
+    <!-- Math Sniper -->
+    <div id="mode-sniper" class="mode-panel" style="display:none;">
+      <div class="status-row">
+        <div>Score: <span id="sniper-score">0</span></div>
+        <div>Lives: <span id="sniper-lives">3</span></div>
+      </div>
+      <div id="sniper-question" class="question-box"></div>
+      <div id="sniper-choices" class="sniper-choices"></div>
+      <div id="sniper-feedback" class="feedback"></div>
+      <div class="controls-row">
+        <button id="sniper-start" class="real-btn">Start Sniper</button>
+        <button id="sniper-reset" class="real-btn">Reset</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+
+
+<!-- 🌟 About Owner & His Team -->
+<div id="about-view" class="view">
+  <h2 class="section-title">About Owner & His Team</h2>
+
+  <div class="team-gallery">
+    <!-- 🧠 Owner -->
+    <div class="team-card">
+      <img src="../static/images/a.jpeg" alt="Abdullah & nickname Tokyou" class="team-photo">
+      <h3>Abdullah</h3>
+      <p>I CREATED BRAINIAC AI. IT IS VERY HELP FULL, IT GIVE BEAUTIFUL AND FRIENDLY PAGE TO USER THANK YOU. 💖👍 (contact number:- 02425083536)</p>
+    </div>
+
+    <!-- 👨‍💻 M.Abdullah -->
+    <div class="team-card">
+      <img src="../static/images/b.jpeg" alt="M.Abdullah" class="team-photo">
+      <h3>M.Abdullah</h3>
+      <p>HE IS MY FRIEND AND HE HELP ME IN MAKING THE UI INTERFACE THANK YOU VERY MUCH M.ABDULLAH. (contact number:- 03141905353)</p>
+    </div>
+
+    <!-- 💡 Waleed Khan -->
+    <div class="team-card">
+      <img src="../static/images/c.jpeg" alt="Waleed Khan" class="team-photo">
+      <h3>Waleed Khan</h3>
+      <p>HE IS ALSO THE MOST HELP FULL PERSON IN OUR TEAM AND HE GIVING NEW IDEAS FOR THE BRAINIAC AI. ALSO THANKS TO WALEED KHAN. (contact number:- 03185560798)</p>
+    </div>
+
+    <!-- 🌟 M. Ibrahim -->
+    <div class="team-card">
+      <img src="../static/images/d.jpeg" alt="M.Ibrahim" class="team-photo">
+      <h3>M.Ibrahim</h3>
+      <p>HE IS A KEY MEMBER WHO TESTED AND HELPED IN MAKING THE NEW IDEA FOR OUR IMPROVE VERSION OF AI. THANK YOU M.IBRAHIM FOR YOUR EFFORTS! (contact number:- 03149422649)</p>
+    </div>
+  </div>
+
+  <!-- 🏞️ Landscape Team Group Photos -->
+  <div class="landscape-gallery">
+    <div class="landscape-card">
+      <img src="../static/images/team1.jpeg" alt="Team Photo 1" class="landscape-photo">
+      <div class="landscape-caption">Our team pic for completion of Brainiac AI</div>
+    </div>
+
+    <div class="landscape-card">
+      <img src="../static/images/team2.jpeg" alt="Team Photo 2" class="landscape-photo">
+      <div class="landscape-caption">Brainiac AI is our dream project</div>
+    </div>
+  </div>
+</div>
+
+
+
+
+
+
+
+    <!-- Welcome Screen -->
+    <div class="welcome-container" id="welcome-view">
+      <div class="welcome-logo"><i class="fas fa-brain"></i></div>
+      <div class="welcome-title">Welcome to Brainiac AI</div>
+      <div class="welcome-subtitle">
+        MY NAME IS BRAINIAC AI. WELCOME TO THE BRAINIAC AI. 
+      </div>
+      <div class="capabilities">
+        <div class="capability">
+          <i class="fas fa-lightbulb"></i>
+          <h3>Creative Thinking</h3>
+          <p>Generate ideas, stories, and solutions to complex problems</p>
+        </div>
+        <div class="capability">
+          <i class="fas fa-search"></i>
+          <h3>Web Search</h3>
+          <p>Access real-time information from across the internet</p>
+        </div>
+        <div class="capability">
+          <i class="fas fa-history"></i>
+          <h3>Memory</h3>
+          <p>Remember our conversations and learn from your preferences</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ✅ Required Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.5/dist/purify.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
